@@ -41,6 +41,9 @@ Docker, avec VS Code) et les problèmes fréquents, dans **[INSTALLATION.md](INS
   précède. (Sans Docker, voir [INSTALLATION.md](INSTALLATION.md) : il y a une étape de plus.)
 * Une animation se joue sous sa cellule : **▶ Lecture**. Elle s'arrête à la fin de chaque étape, le temps de lire
   la légende ; **◀ ▶** passent d'une étape à l'autre ; le curseur permet de revenir en arrière.
+* 📘 annonce une **définition** : chaque terme (classe, encapsulation, polymorphisme, interface…) est défini au
+  moment où il apparaît : ce que c'est, comment on l'écrit en Java, à quoi ça sert. Le **lexique**, à la fin de
+  chaque notebook, les reprend en une phrase.
 * ⚠️ annonce une cellule qui **doit** échouer : elle montre une erreur que l'on veut voir.
 * ✏️ annonce un exercice. Écrivez votre réponse dans la cellule et exécutez-la. Les solutions sont dans
   **`notebooks/annexes/`** : les mêmes notebooks, exercices résolus. Cherchez d'abord, comparez ensuite.
