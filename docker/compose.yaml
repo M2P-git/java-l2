@@ -1,0 +1,13 @@
+# Lancer depuis la racine du dépôt : docker compose -f docker/compose.yaml up -d  (ou lancer.bat / lancer.sh)
+name: java-l2
+services:
+  jupyter:
+    build: .
+    image: java-l2:jdk21
+    ports:
+      - "127.0.0.1:8888:8888"     # sans mot de passe : seulement depuis ce poste
+    volumes:
+      - ..:/depot                  # le dépôt entier : les notebooks, les données, les animations
+      - maven:/root/.m2            # les .jar téléchargés par %maven (pilote SQLite…)
+volumes:
+  maven:

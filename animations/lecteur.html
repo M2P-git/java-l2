@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #ffffff; font-family: "Segoe UI", Arial, sans-serif; overflow: hidden; }
+  svg { width: 100%; height: auto; display: block; }
+  #barre { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #f1f5f9;
+           border-top: 1px solid #cbd5e1; font-size: 13px; color: #1f2937; flex-wrap: wrap; }
+  button { font-size: 14px; min-width: 36px; height: 30px; border: 1px solid #94a3b8; border-radius: 6px;
+           background: #ffffff; cursor: pointer; font-family: inherit; }
+  button:hover { background: #e2e8f0; }
+  #lecture { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; min-width: 90px; font-weight: 600; }
+  #curseur { flex: 1; min-width: 120px; }
+  #temps { min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
+  #etape { font-weight: 600; min-width: 78px; }
+  label { display: flex; align-items: center; gap: 3px; cursor: pointer; }
+  select { height: 28px; border-radius: 6px; border: 1px solid #94a3b8; }
+</style></head>
+<body>
+<svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480"></svg>
+<div id="barre">
+  <button id="debut" title="Revenir au début">⏮</button>
+  <button id="prec" title="Étape précédente">◀</button>
+  <button id="lecture" title="Lecture / pause (barre d'espace)">▶ Lecture</button>
+  <button id="suiv" title="Étape suivante">▶</button>
+  <span id="etape"></span>
+  <input id="curseur" type="range" min="0" step="0.05" value="0" title="Avancer ou reculer dans l'animation">
+  <span id="temps"></span>
+  <select id="vitesse" title="Vitesse">
+    <option value="0.5">× 0,5</option><option value="0.75">× 0,75</option>
+    <option value="1" selected>× 1</option><option value="1.5">× 1,5</option><option value="2">× 2</option>
+  </select>
+  <label title="S'arrêter à la fin de chaque étape, le temps de lire"><input id="arret" type="checkbox" checked>pause à chaque étape</label>
+</div>
+<script>
+__SCENES__
+</script>
+<script>
+(function () {
+  const scene = SCENES["__NOM__"];
+  const svg = document.getElementById("scene");
+  if (!scene) { svg.innerHTML = '<text x="20" y="40" font-size="18">Animation inconnue : __NOM__</text>'; return; }
+  const duree = scene.duree;
+  const curseur = document.getElementById("curseur"), bouton = document.getElementById("lecture");
+  const temps = document.getElementById("temps"), etiquette = document.getElementById("etape");
+  const arret = document.getElementById("arret"), vitesse = document.getElementById("vitesse");
+  // débuts des étapes (sauf la première, qui commence à 0), puis la fin
+  const debuts = scene.etapes.map(e => e[0]).filter(x => x > 0).concat([duree]);
+  let t = 0, lecture = false, precedent = null;
+  curseur.max = duree;
+  function numeroEtape(x) { let n = 1; for (const d of debuts) if (x >= d - 1e-6 && d < duree) n++; return n; }
+  function dessiner() {
+    svg.innerHTML = scene.draw(t);
+    curseur.value = t;
+    temps.textContent = t.toFixed(1).replace(".", ",") + " / " + duree + " s";
+    etiquette.textContent = "étape " + numeroEtape(t) + " / " + debuts.length;
+    bouton.textContent = lecture ? "⏸ Pause" : (t >= duree ? "↺ Revoir" : "▶ Lecture");
+  }
+  function boucle(horloge) {
+    if (lecture) {
+      if (precedent !== null) {
+        const suivant = t + (horloge - precedent) / 1000 * parseFloat(vitesse.value);
+        // pause automatique juste avant l'étape suivante : la légende de l'étape finie reste lisible
+        const borne = arret.checked ? debuts.find(d => d < duree && d - 0.05 > t + 1e-6 && d - 0.05 <= suivant) : undefined;
+        if (borne !== undefined) { t = borne - 0.05; lecture = false; }
+        else if (suivant >= duree) { t = duree; lecture = false; }
+        else t = suivant;
+        dessiner();
+      }
+      precedent = horloge;
+    } else precedent = null;
+    requestAnimationFrame(boucle);
+  }
+  function basculer() { if (!lecture && t >= duree) t = 0; lecture = !lecture; dessiner(); }
+  bouton.onclick = basculer;
+  document.getElementById("debut").onclick = () => { t = 0; lecture = false; dessiner(); };
+  // sauter à une étape montre son début, légende déjà affichée
+  const reperes = [0].concat(debuts.filter(d => d < duree).map(d => Math.min(d + 0.5, duree)));
+  document.getElementById("suiv").onclick = () => {
+    const d = reperes.find(d => d > t + 0.05); t = d === undefined ? duree : d; lecture = false; dessiner();
+  };
+  document.getElementById("prec").onclick = () => {
+    const avant = reperes.filter(d => d < t - 0.3); t = avant.length ? avant[avant.length - 1] : 0; lecture = false; dessiner();
+  };
+  curseur.oninput = () => { t = parseFloat(curseur.value); lecture = false; dessiner(); };
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space") { e.preventDefault(); basculer(); }
+    else if (e.code === "ArrowRight") document.getElementById("suiv").click();
+    else if (e.code === "ArrowLeft") document.getElementById("prec").click();
+  });
+  // le cadre prend la hauteur de son contenu (la barre peut passer sur deux lignes)
+  function ajuster() { try { window.frameElement.style.height = Math.ceil(document.body.getBoundingClientRect().height) + "px"; } catch (e) {} }
+  window.addEventListener("resize", ajuster);
+  if (window.ResizeObserver) new ResizeObserver(ajuster).observe(document.body);
+  dessiner(); ajuster(); setTimeout(ajuster, 200);
+  requestAnimationFrame(boucle);
+})();
+</script>
+</body></html>

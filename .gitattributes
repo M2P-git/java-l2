@@ -1,0 +1,6 @@
+# Les scripts shell et le Dockerfile tournent sous Linux : toujours en fins de ligne LF.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.bat text eol=crlf
+*.ipynb text eol=lf
+*.qmd text eol=lf
