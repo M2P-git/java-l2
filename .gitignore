@@ -1,7 +1,7 @@
 # créés en travaillant : à ne pas envoyer
 .ipynb_checkpoints/
 __pycache__/
-notebooks/donnees/
+notebooks/**/donnees/
 *.class
 *.db-journal
 .DS_Store

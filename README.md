@@ -42,15 +42,15 @@ Docker, avec VS Code) et les problèmes fréquents, dans **[INSTALLATION.md](INS
 * Une animation se joue sous sa cellule : **▶ Lecture**. Elle s'arrête à la fin de chaque étape, le temps de lire
   la légende ; **◀ ▶** passent d'une étape à l'autre ; le curseur permet de revenir en arrière.
 * ⚠️ annonce une cellule qui **doit** échouer : elle montre une erreur que l'on veut voir.
-* ✏️ annonce un exercice. Écrivez votre réponse dans la cellule, exécutez-la, et comparez avec le résultat attendu
-  donné dans l'énoncé.
+* ✏️ annonce un exercice. Écrivez votre réponse dans la cellule et exécutez-la. Les solutions sont dans
+  **`notebooks/annexes/`** : les mêmes notebooks, exercices résolus. Cherchez d'abord, comparez ensuite.
 * Vos modifications sont enregistrées dans le dossier du dépôt (**Ctrl + S**). Pour garder une version propre
   d'un notebook, dupliquez-le d'abord (clic droit sur le fichier → *Duplicate*).
 
 ## Organisation du dépôt
 
 ```
-notebooks/      les trois notebooks
+notebooks/      les trois notebooks ; annexes/ : les mêmes, exercices résolus
 animations/     les animations des notebooks (le lecteur et les scènes, en JavaScript)
 demo-acces/     un petit projet en deux paquets, compilé par le notebook 2 (protected et l'accès de paquet)
 projets/        projets.pdf : les sujets ; squelette/ : l'application modèle
