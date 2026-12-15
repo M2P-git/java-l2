@@ -1,0 +1,48 @@
+// Outils des notebooks, chargés par le noyau Java à chaque démarrage (voir docker/compose.yaml).
+// Fichier produit par la construction des notebooks : ne pas le modifier à la main.
+import java.nio.file.*;
+
+// Le dossier du dépôt : on remonte depuis le dossier du notebook jusqu'à trouver le repère.
+Path dossierDuDepot(String repere) {
+    Path p = Path.of("").toAbsolutePath();
+    while (p != null && !Files.exists(p.resolve(repere))) p = p.getParent();
+    return p;
+}
+
+// Affiche l'animation demandée sous la cellule (fichiers du dossier animations/).
+void animer(String nom) {
+    Path depot = dossierDuDepot("animations/lecteur.html");
+    if (depot == null) {
+        System.out.println("Dossier animations/ introuvable : ouvrez le notebook depuis le dossier du dépôt.");
+        return;
+    }
+    try {
+        Path dossier = depot.resolve("animations");
+        String scenes = Files.readString(dossier.resolve("commun.js")) + "\n"
+                      + Files.readString(dossier.resolve(nom.substring(0, 2) + ".js"));
+        String page = Files.readString(dossier.resolve("lecteur.html"))
+                           .replace("__NOM__", nom).replace("__SCENES__", scenes);
+        page = page.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;");
+        display("<iframe srcdoc=\"" + page + "\" style=\"box-sizing:border-box;width:100%;max-width:1000px;aspect-ratio:960/545;"
+                + "border:1px solid #cbd5e1;border-radius:8px\"></iframe>", "text/html");
+    } catch (java.io.IOException e) {
+        System.out.println("Animation illisible : " + e.getMessage());
+    }
+}
+
+// Compile les fichiers de demo-acces/src avec javac, et affiche seulement les erreurs.
+void compilerDemoAcces() throws Exception {
+    Path src = dossierDuDepot("demo-acces").resolve("demo-acces/src");
+    List<String> arguments = new ArrayList<>(List.of("-encoding", "UTF-8", "-d",
+                                                     Files.createTempDirectory("demo").toString()));
+    try (var fichiers = Files.walk(src)) {
+        fichiers.filter(f -> f.toString().endsWith(".java")).sorted().forEach(f -> arguments.add(f.toString()));
+    }
+    var erreurs = new java.io.ByteArrayOutputStream();
+    int resultat = javax.tools.ToolProvider.getSystemJavaCompiler()
+                        .run(null, null, erreurs, arguments.toArray(new String[0]));
+    for (String ligne : erreurs.toString().split("\n")) {
+        if (ligne.contains(": error:")) System.out.println(ligne.substring(ligne.indexOf("src")));
+    }
+    System.out.println(resultat == 0 ? "compilation réussie" : "compilation refusée");
+}

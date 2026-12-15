@@ -37,8 +37,8 @@ Docker, avec VS Code) et les problèmes fréquents, dans **[INSTALLATION.md](INS
 
 * Ouvrez un notebook et exécutez les cellules **dans l'ordre** : **Maj + Entrée** exécute la cellule et passe à la
   suivante.
-* Au début de chaque notebook, une cellule est **repliée** (on ne voit que sa première ligne, suivie de `⋯`) : elle prépare les animations.
-  Exécutez-la comme les autres. Après un redémarrage du noyau (*Kernel → Restart*), exécutez-la à nouveau.
+* Une animation s'affiche en exécutant sa cellule `animer("…");`, à tout moment, même sans avoir exécuté ce qui
+  précède. (Sans Docker, voir [INSTALLATION.md](INSTALLATION.md) : il y a une étape de plus.)
 * Une animation se joue sous sa cellule : **▶ Lecture**. Elle s'arrête à la fin de chaque étape, le temps de lire
   la légende ; **◀ ▶** passent d'une étape à l'autre ; le curseur permet de revenir en arrière.
 * ⚠️ annonce une cellule qui **doit** échouer : elle montre une erreur que l'on veut voir.

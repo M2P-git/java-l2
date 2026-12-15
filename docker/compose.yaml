@@ -6,6 +6,9 @@ services:
     image: java-l2:jdk21
     ports:
       - "127.0.0.1:8888:8888"     # sans mot de passe : seulement depuis ce poste
+    environment:
+      # le noyau Java charge animer() à chaque démarrage : pas besoin d'exécuter d'abord la cellule repliée
+      JJAVA_STARTUP_SCRIPTS_PATH: /depot/animations/outils.jshell
     volumes:
       - ..:/depot                  # le dépôt entier : les notebooks, les données, les animations
       - maven:/root/.m2            # les .jar téléchargés par %maven (pilote SQLite…)

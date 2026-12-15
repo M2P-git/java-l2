@@ -131,13 +131,26 @@ Le noyau lance la commande `java` : le JDK 21 doit être dans le `PATH` (c'est l
 
 ### Ouvrir les notebooks
 
-**Avec JupyterLab** : dans le dossier du dépôt,
+**Avec JupyterLab** : dans le dossier du dépôt, lancez Jupyter en lui indiquant le fichier des outils des
+animations (`animations/outils.jshell`) : le noyau Java le chargera à chaque démarrage, et la fonction `animer`
+sera toujours disponible.
 
-```sh
-jupyter lab
+Windows (PowerShell) :
+
+```powershell
+$env:JJAVA_STARTUP_SCRIPTS_PATH = "$PWD\animations\outils.jshell"; jupyter lab
 ```
 
-puis ouvrez `notebooks/01_classes_et_objets.ipynb`. Si on vous demande un noyau, choisissez **Java (jjava)**.
+macOS, Linux :
+
+```sh
+JJAVA_STARTUP_SCRIPTS_PATH="$PWD/animations/outils.jshell" jupyter lab
+```
+
+Si vous lancez Jupyter autrement (sans cette variable), exécutez au début de chaque notebook la cellule **repliée**
+(on n'en voit que la première ligne, suivie de `⋯`) : elle définit les mêmes outils.
+
+Ouvrez ensuite `notebooks/01_classes_et_objets.ipynb`. Si on vous demande un noyau, choisissez **Java (jjava)**.
 
 **Avec VS Code** : installez les extensions *Jupyter* et *Extension Pack for Java*, ouvrez le **dossier** du dépôt
 (*Fichier → Ouvrir le dossier*), puis un notebook ; en haut à droite, *Select Kernel → Jupyter Kernel →
@@ -174,10 +187,9 @@ dans la machine Docker, qui n'a pas d'écran : lancez les projets à fenêtre su
 
 1. Ouvrez `notebooks/01_classes_et_objets.ipynb`.
 2. Exécutez la cellule « Vérifions que Java répond » : elle doit afficher `Java 21… est prêt.`
-3. Exécutez la cellule repliée qui suit (« Cellule d'outils… `⋯` ») : elle n'affiche rien, c'est normal.
-4. Descendez jusqu'à la première animation (🎬), exécutez sa cellule `animer(...)`, puis cliquez sur **▶ Lecture**.
+3. Descendez jusqu'à la première animation (🎬), exécutez sa cellule `animer(...)`, puis cliquez sur **▶ Lecture**.
 
-Si ces quatre étapes marchent, vous êtes prêt.
+Si ces trois étapes marchent, vous êtes prêt.
 
 ---
 
@@ -188,9 +200,9 @@ Si ces quatre étapes marchent, vous êtes prêt.
 | `Docker ne répond pas`, ou `error during connect` | Docker Desktop n'est pas démarré : lancez-le, attendez *Engine running*, recommencez. |
 | `port is already allocated` (port 8888) | un autre Jupyter tourne déjà : fermez-le, ou arrêtez l'ancienne machine (`lancer.bat stop`). |
 | La page <http://127.0.0.1:8888> ne répond pas | attendez quelques secondes après le lancement ; la première fois, la construction peut être longue. |
-| Une cellule `animer(...)` donne `cannot find symbol` | la cellule repliée du début n'a pas été exécutée (ou le noyau a redémarré) : exécutez-la. |
+| Une cellule `animer(...)` donne `cannot find symbol` | sans Docker : lancez Jupyter comme indiqué en partie 3 (avec `JJAVA_STARTUP_SCRIPTS_PATH`), ou exécutez la cellule repliée du début du notebook. Avec Docker : arrêtez puis relancez (`lancer.bat stop`, puis `lancer.bat`). |
 | `Dossier animations/ introuvable` | le notebook a été ouvert hors du dépôt : ouvrez-le depuis le dossier du dépôt, sans le déplacer. |
-| L'animation reste blanche | rechargez la page (F5), puis réexécutez la cellule repliée et la cellule `animer(...)`. |
+| L'animation reste blanche | rechargez la page (F5), puis réexécutez la cellule `animer(...)`. |
 | Le notebook 3 échoue sur `%maven` | il télécharge le pilote SQLite : il faut une connexion internet la première fois. |
 | `lancer.sh: Permission denied` | `chmod +x lancer.sh`, puis relancez. |
 | Le noyau `Java (jjava)` n'apparaît pas (sans Docker) | `jupyter kernelspec list` doit montrer `java` ; sinon, refaites l'installation du noyau (partie 3). |
